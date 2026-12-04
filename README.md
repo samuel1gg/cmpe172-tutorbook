@@ -1,6 +1,6 @@
 # TutorBook: Tutoring Center Appointment System
 
-**SJSU CMPE 172 Term Project, Milestone 3 (Integration, Distribution & Deployment)**
+**SJSU CMPE 172 Term Project: Final System Delivery**
 Author: Samuel Dinkayehu
 
 TutorBook lets students (**customers**) browse and book tutoring sessions with tutors (**providers**). It is built with **Java 17+, Spring Boot, and plain SQL over JDBC (`JdbcClient`), with no ORM**, plus Spring Security session login and Thymeleaf pages.
@@ -30,7 +30,7 @@ docker compose up --build       # http://localhost:8080 ; health: http://localho
 docker compose down
 ```
 
-Run the tests (72 tests, including the two-thread concurrency test and the notification-outage integration tests):
+Run the tests (98 tests, including the two-thread concurrency test, the notification-outage integration tests and the offline AI agent tests):
 
 ```bash
 ./mvnw test
@@ -42,8 +42,22 @@ Run the tests (72 tests, including the two-thread concurrency test and the notif
 |---|---|---|
 | Customer | alice@student.sjsu.edu (also bob@, chen@) | password123 |
 | Provider | dr.patel@tutorbook.edu (also j.kim@, m.garcia@, d.okafor@) | password123 |
+| Admin | admin@tutorbook.edu | admin123 |
 
 Passwords are stored as BCrypt hashes. On login, the role is read from the `users` row over JDBC and kept in the server-side session.
+
+## AI features (Milestone 4)
+
+Set a free Gemini key first (from https://aistudio.google.com/apikey). Without it the app still runs and the AI pages say they are not configured.
+
+```bash
+export GEMINI_API_KEY=...        # or put it in a git-ignored .env file for docker compose
+./mvnw spring-boot:run
+```
+
+- **Booking agent:** http://localhost:8080/assistant (log in as alice@student.sjsu.edu). Try "book the earliest calculus slot this week". It asks before booking, and bookings go through the same transaction as the website.
+- **Autonomous reminder agent:** runs every hour. As admin@tutorbook.edu, use "Run reminder agent now" on the Assistant page (or `POST /admin/agents/reminders/run`).
+- **Policy Q&A (RAG):** `curl "http://localhost:8080/api/ask?q=What+is+the+cancellation+policy"`
 
 ## Endpoints
 
@@ -133,9 +147,10 @@ src/main/resources/
 
 - **M1:** design, schema, seed, layered read-only skeleton (tag `milestone-1`)
 - **M2:** features 1–8 (logins, filter/paginate, book, my appointments, cancel, provider slot management)
-- **M3 (this):** mock notification service behind a gateway (timeout, retry, fallback, commit-then-notify), logging, `/health`, metrics, Docker, GitHub Actions CI
-- **M4:** AI booking agent, autonomous agent, grounded Q&A (RAG)
+- **M3:** mock notification service behind a gateway (timeout, retry, fallback, commit-then-notify), logging, `/health`, metrics, Docker, GitHub Actions CI
+- **M4:** AI booking agent, autonomous agent, grounded Q&A (RAG) (tag `milestone-4`)
+- **Final:** integrated system, final report (tag `final`)
 
 ## Design documents
 
-See [`docs/`](docs): **[Milestone 3 Report](docs/Milestone3_Report.pdf)** · [Distribution Diagram](docs/Distribution_Diagram.png) · [Milestone 2 Report](docs/Milestone2_Report.pdf) · [Race condition diagram](docs/Race_Condition.png) · [Milestone 1 Report](docs/Milestone1_Report.pdf) · [ER Diagram](docs/ER_Diagram.png) · [Relational Schema](docs/Relational_Schema.pdf) · [Wireframes](docs/Wireframes.pdf) · [Block Diagram](docs/Block_Diagram.png)
+See [`docs/`](docs): **[Final Report](docs/Final_Report.pdf)** · [Milestone 4 Report](docs/Milestone4_Report.pdf) · **[Milestone 3 Report](docs/Milestone3_Report.pdf)** · [Distribution Diagram](docs/Distribution_Diagram.png) · [Milestone 2 Report](docs/Milestone2_Report.pdf) · [Race condition diagram](docs/Race_Condition.png) · [Milestone 1 Report](docs/Milestone1_Report.pdf) · [ER Diagram](docs/ER_Diagram.png) · [Relational Schema](docs/Relational_Schema.pdf) · [Wireframes](docs/Wireframes.pdf) · [Block Diagram](docs/Block_Diagram.png)
